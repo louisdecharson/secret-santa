@@ -1,7 +1,8 @@
 # syntax = docker/dockerfile:1
 
-# Adjust BUN_VERSION as desired (>=1.2 reads the text bun.lock lockfile)
-ARG BUN_VERSION=1.2
+# Adjust BUN_VERSION as desired (must match the bun that wrote bun.lock,
+# lockfileVersion 2 needs bun >= 1.4)
+ARG BUN_VERSION=1.4
 FROM oven/bun:${BUN_VERSION} as base
 
 LABEL fly_launch_runtime="Bun"
