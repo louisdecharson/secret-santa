@@ -2,8 +2,9 @@
     "name": "secret-santa",
     "version": "1.0.50",
     "scripts": {
-        "start": "bun run src/index.ts",
-        "dev": "bun run --watch src/index.ts",
+        "postinstall": "bunx prisma generate",
+        "start": "bunx prisma generate && bun run src/index.ts",
+        "dev": "bunx prisma generate && bun run --watch src/index.ts",
         "test": "tap run"
     },
     "dependencies": {

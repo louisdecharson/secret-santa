@@ -62,4 +62,6 @@ model Wish {
     locked Boolean @default(false)
     lockedBy Participant? @relation(fields: [lockedById], references: [id], name: "lockedBy")
     lockedById Int?
+    hidden Boolean @default(false)
+    hiddenBy String?
 }

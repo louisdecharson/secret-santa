@@ -9,11 +9,64 @@ let presentsAllocated = false;
 // Functions
 // =========
 let numberOfParticipants = 0;
+// list of {giver, receiver} pairs (participant names) that are forbidden
+let forbiddenPairs = [];
+const getParticipantNames = () => {
+    const names = [];
+    for (const [key, value] of getForm().entries()) {
+        if (key.startsWith('participants_') && value) {
+            names.push(value);
+        }
+    }
+    return names;
+};
+const refreshParticipantSelects = () => {
+    const names = getParticipantNames();
+    for (const selectId of ['forbiddenGiver', 'forbiddenReceiver']) {
+        const select = document.getElementById(selectId);
+        select.innerHTML = '';
+        for (const name of names) {
+            select.innerHTML += `<option value="${name}">${name}</option>`;
+        }
+    }
+};
+const renderForbiddenList = () => {
+    const list = document.getElementById('forbiddenList');
+    list.innerHTML = '';
+    forbiddenPairs.forEach((pair, index) => {
+        list.innerHTML += `<li>${pair.giver} 🚫 ${pair.receiver} <button class="delete-button" type="button" onclick="removeForbiddenPair(${index})">−</button></li>`;
+    });
+};
+const addForbiddenPair = () => {
+    const giver = document.getElementById('forbiddenGiver').value;
+    const receiver = document.getElementById('forbiddenReceiver').value;
+    if (!giver || !receiver) {
+        return;
+    }
+    if (giver === receiver) {
+        displayErrorForm('Error: a participant cannot be forbidden from giving to themselves');
+        return;
+    }
+    if (
+        forbiddenPairs.some(
+            (pair) => pair.giver === giver && pair.receiver === receiver
+        )
+    ) {
+        return;
+    }
+    forbiddenPairs.push({ giver, receiver });
+    renderForbiddenList();
+    $('#error').innerHTML = '';
+};
+const removeForbiddenPair = (index) => {
+    forbiddenPairs.splice(index, 1);
+    renderForbiddenList();
+};
 const createParticipant = () => {
     let participantNb = numberOfParticipants + 1;
     let html = `
        <div class="input-container" id="participant_${participantNb}">
-         <input type="text" name="participants_${participantNb}_name" placeholder="Name"/>`;
+         <input type="text" name="participants_${participantNb}_name" placeholder="Name" oninput="refreshParticipantSelects()"/>`;
     if (participantNb > 1) {
         html += `<button class="delete-button" type="button" onclick="deleteParticipant(${participantNb})">−</button>`;
     }
@@ -22,6 +75,7 @@ const createParticipant = () => {
         .getElementById('participants_end')
         .insertAdjacentHTML('beforebegin', html);
     numberOfParticipants += 1;
+    refreshParticipantSelects();
 };
 const generateAllocation = () => {
     $('#presents_allocation').style.display = 'none';
@@ -44,11 +98,27 @@ const generateAllocation = () => {
                 participantId += 1;
             }
         }
+        // forbidden pairs are stored with names, map them to form ids
+        const nameToId = {};
+        for (const [formId, name] of Object.entries(idToName)) {
+            nameToId[name] = formId;
+        }
+        const forbidden = forbiddenPairs.map((pair) => [
+            nameToId[pair.giver],
+            nameToId[pair.receiver]
+        ]);
         // define givers and receivers
         presentsAllocation = allocatePresentToParticipants(
             participantsIds,
-            numberOfPresent
+            numberOfPresent,
+            forbidden
         );
+        if (presentsAllocation === null) {
+            displayErrorForm(
+                'Error: impossible to allocate presents with these forbidden allocations. Please remove some of them or add more participants.'
+            );
+            return;
+        }
         for (const [giver, receivers] of Object.entries(presentsAllocation)) {
             for (const receiver of receivers) {
                 $(
@@ -65,40 +135,56 @@ const generateAllocation = () => {
         displayErrorForm(errorForm);
     }
 };
-const allocatePresentToParticipants = (participants, numberOfPresent) => {
+const allocatePresentToParticipants = (
+    participants,
+    numberOfPresent,
+    forbidden = []
+) => {
+    // forbidden is a list of [giver, receiver] pairs that are not allowed
+    const forbiddenSet = new Set(
+        forbidden.map(([giver, receiver]) => `${giver}->${receiver}`)
+    );
+    // retry several times as a random allocation can get stuck
+    for (let attempt = 0; attempt < 1000; attempt++) {
+        const allocation = tryAllocatePresentToParticipants(
+            participants,
+            numberOfPresent,
+            forbiddenSet
+        );
+        if (allocation !== null) {
+            return allocation;
+        }
+    }
+    return null;
+};
+const tryAllocatePresentToParticipants = (
+    participants,
+    numberOfPresent,
+    forbiddenSet
+) => {
     const allocation = {};
     const receivers = [];
-    let allocationPossible = false;
-    const resetAllocation = () => {
-        receivers.length = 0;
-        for (const giver of participants) {
-            allocation[giver] = [];
-        }
-        for (let i = 0; i < numberOfPresent; i++) {
-            receivers.push(...participants.slice());
-        }
-        allocationPossible = true;
-    };
+    for (const giver of participants) {
+        allocation[giver] = [];
+    }
+    for (let i = 0; i < numberOfPresent; i++) {
+        receivers.push(...participants.slice());
+    }
 
     for (let i = 0; i < participants.length; i++) {
-        if (!allocationPossible) {
-            resetAllocation();
-        }
         const giver = participants[i];
 
         for (let j = 0; j < numberOfPresent; j++) {
             let validReceivers = receivers.filter(
                 (receiver) =>
                     receiver !== giver &&
-                    allocation[giver].indexOf(receiver) === -1
+                    allocation[giver].indexOf(receiver) === -1 &&
+                    !forbiddenSet.has(`${giver}->${receiver}`)
             );
 
             if (validReceivers.length === 0) {
-                // If there are no valid receivers for the current giver,
-                // reset and start again
-                j = -1;
-                allocationPossible = false;
-                break;
+                // No valid receiver for this giver: this attempt failed
+                return null;
             }
 
             const randomIndex = Math.floor(
@@ -107,9 +193,6 @@ const allocatePresentToParticipants = (participants, numberOfPresent) => {
             const receiver = validReceivers[randomIndex];
             allocation[giver].push(receiver);
             receivers.splice(receivers.indexOf(receiver), 1);
-        }
-        if (!allocationPossible) {
-            i = -1;
         }
     }
 
@@ -125,6 +208,13 @@ const createSantaForm = () => {
 // Functions
 const deleteParticipant = (participant_nb) => {
     document.getElementById(`participant_${participant_nb}`).remove();
+    // drop forbidden pairs involving the removed participant
+    const names = getParticipantNames();
+    forbiddenPairs = forbiddenPairs.filter(
+        (pair) => names.includes(pair.giver) && names.includes(pair.receiver)
+    );
+    renderForbiddenList();
+    refreshParticipantSelects();
 };
 
 // Validate & Submit
@@ -159,6 +249,7 @@ const submitSantaForm = () => {
     }
     formData.append('presentsAllocation', JSON.stringify(presentsAllocation));
     formData.append('idToName', JSON.stringify(idToName));
+    formData.append('forbiddenPairs', JSON.stringify(forbiddenPairs));
     if (errorForm.length === 0) {
         fetch(document.URL, { method: 'post', body: formData })
             .then((res) => res.json())

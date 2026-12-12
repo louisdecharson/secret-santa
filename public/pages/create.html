@@ -29,6 +29,19 @@
           <button type="button" onclick="createParticipant()">
             Add participant
           </button>
+          <div id="forbidden_allocations">
+            <h4>Forbidden allocations (optional) 🚫</h4>
+            <span class="italic text-muted"
+              >Someone should not give a gift to someone else</span
+            >
+            <div class="input-container">
+              <select id="forbiddenGiver"></select>
+              <span>does not give to</span>
+              <select id="forbiddenReceiver"></select>
+              <button type="button" onclick="addForbiddenPair()">Add</button>
+            </div>
+            <ul id="forbiddenList"></ul>
+          </div>
           <p>
             <label>Number of presents per participant 🎁</label>
             <input type="number" name="numberOfPresent" value="1" />

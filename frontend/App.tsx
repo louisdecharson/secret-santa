@@ -55,7 +55,7 @@ export default function App({ id }: AppProps) {
             setViewPresent(true);
             const wishListTemp = santaInfo.participants.filter(
                 (p) => p.id === id
-            )[0].wishList;
+            )[0].wishList.filter((wish) => !wish.hidden);
             setWishList(wishListTemp);
             setBudget(santaInfo.budget);
         },

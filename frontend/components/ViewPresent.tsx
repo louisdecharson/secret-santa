@@ -35,9 +35,8 @@ function WishItem({ id, onChange, onDelete, item, locked }) {
                 className="delete-button"
                 type="button"
                 onClick={() => onDelete(id)}
-                disabled={locked}
             >
-                Delete
+                {locked ? 'Remove' : 'Delete'}
             </button>
         </div>
     );
@@ -115,11 +114,25 @@ function WishToGive({ initialWish, participantId }) {
         setDisabled(locked && participantId !== wish.lockedById);
     });
 
+    // A wish hidden by the receiver is only visible to the Santa who
+    // reserved it, together with a notification.
+    if (wish.hidden && wish.lockedById !== participantId) {
+        return null;
+    }
+
     return (
         <li key={wish.id}>
             <span className={locked ? 'wish-locked' : ''}>
                 🎁 - {wish.item}
             </span>
+            {wish.hidden ? (
+                <span className="text-muted ml">
+                    (This present has been removed from the wish list by{' '}
+                    {wish.hiddenBy})
+                </span>
+            ) : (
+                ''
+            )}
             {disabled ? (
                 <span className="text-muted ml">
                     (Gift already locked by another Santa)
@@ -195,8 +208,22 @@ export default function ViewPresent({
     };
     const onWishDelete = async (wishId) => {
         const wishURLId = `${wishURL}/${wishId}`;
-        await fetch(wishURLId, { method: 'delete' });
-        setWishList((wish) => wish.filter(({ id }) => id !== wishId));
+        const wish = wishList.find((w) => w.id === wishId);
+        if (wish && wish.locked) {
+            // The gift is reserved by someone else: do not delete it, just
+            // hide it from the wish list and let the reserver know.
+            await fetch(wishURLId, {
+                method: 'put',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    hidden: true,
+                    hiddenBy: participantName
+                })
+            }).then((res) => res.json());
+        } else {
+            await fetch(wishURLId, { method: 'delete' });
+        }
+        setWishList((wishes) => wishes.filter(({ id }) => id !== wishId));
     };
 
     const onWishSubmit = async (wishText) => {

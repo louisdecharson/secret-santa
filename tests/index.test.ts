@@ -48,3 +48,38 @@ t.test('Test allocation', (t) => {
     );
     validateAllocation(t, participants, nbOfPresents, resultAllocation);
 });
+
+// Test 2
+t.test('Test allocation with forbidden pairs', (t) => {
+    let participants = ['Alice', 'Bob', 'Carol', 'David'];
+    let nbOfPresents = 1;
+    let forbidden = [
+        ['Alice', 'Bob'],
+        ['Alice', 'Carol']
+    ];
+    let resultAllocation = allocatePresentToParticipants(
+        participants,
+        nbOfPresents,
+        forbidden
+    );
+    validateAllocation(t, participants, nbOfPresents, resultAllocation);
+    t.notOk(resultAllocation['Alice'].includes('Bob'));
+    t.notOk(resultAllocation['Alice'].includes('Carol'));
+});
+
+// Test 3
+t.test('Test impossible allocation with forbidden pairs', (t) => {
+    let participants = ['Alice', 'Bob', 'Carol'];
+    let nbOfPresents = 2;
+    // Alice cannot give to anyone -> impossible
+    let forbidden = [
+        ['Alice', 'Bob'],
+        ['Alice', 'Carol']
+    ];
+    let resultAllocation = allocatePresentToParticipants(
+        participants,
+        nbOfPresents,
+        forbidden
+    );
+    t.equal(resultAllocation, null);
+});

@@ -4,7 +4,8 @@ import { staticPlugin } from '@elysiajs/static';
 import { PrismaClient } from '@prisma/client';
 // import { testPostBody } from './routes.tsx'
 import { createElement } from 'react';
-import { renderToReadableStream, renderToString } from 'react-dom/server';
+import { renderToReadableStream } from 'react-dom/server.browser';
+import { renderToString } from 'react-dom/server';
 import App from '../frontend/App.tsx';
 
 await Bun.build({
@@ -24,6 +25,9 @@ app.get('/admin', () => Bun.file('public/pages/admin.html').text());
 app.get('/create', () => Bun.file('public/pages/create.html').text());
 app.post('/create', async ({ set, body }) => {
     const createdSanta = await createSanta(body);
+    if (createdSanta instanceof Response) {
+        return createdSanta;
+    }
     return createdSanta;
 });
 app.get(
@@ -175,13 +179,30 @@ const createSanta = async (formData) => {
     const presentsAllocation = JSON.parse(formData.presentsAllocation);
     // Allocation is done with form id which are different than participant db id
     const idToName = JSON.parse(formData.idToName);
+    const forbiddenPairs = formData.forbiddenPairs
+        ? JSON.parse(formData.forbiddenPairs)
+        : [];
+    const forbiddenSet = new Set(
+        forbiddenPairs.map(
+            (pair) => `${pair.giver} does not give to ${pair.receiver}`
+        )
+    );
     for (const [giver, receivers] of Object.entries(presentsAllocation)) {
         for (const receiver of receivers) {
             // for each id, we need to map from form id to db id
+            const giverName = idToName[giver];
+            const receiverName = idToName[receiver];
+            const forbiddenKey = `${giverName} does not give to ${receiverName}`;
+            if (forbiddenSet.has(forbiddenKey)) {
+                return new Response(
+                    `Error: forbidden allocation violated - ${forbiddenKey}`,
+                    { status: 400 }
+                );
+            }
             const createdPresent = await db.present.create({
                 data: {
-                    fromParticipantId: nameToId[idToName[giver]],
-                    toParticipantId: nameToId[idToName[receiver]],
+                    fromParticipantId: nameToId[giverName],
+                    toParticipantId: nameToId[receiverName],
                     santaId: createdSanta.id
                 }
             });
@@ -202,3 +223,68 @@ const createSanta = async (formData) => {
 function getRandomInteger(): number {
     return Math.floor(Math.random() * 1000000);
 }
+
+export const allocatePresentToParticipants = (
+    participants,
+    numberOfPresent,
+    forbidden = []
+) => {
+    // forbidden is a list of [giver, receiver] pairs that are not allowed
+    const forbiddenSet = new Set(
+        forbidden.map(([giver, receiver]) => `${giver}->${receiver}`)
+    );
+    // retry several times as a random allocation can get stuck
+    for (let attempt = 0; attempt < 1000; attempt++) {
+        const allocation = tryAllocatePresentToParticipants(
+            participants,
+            numberOfPresent,
+            forbiddenSet
+        );
+        if (allocation !== null) {
+            return allocation;
+        }
+    }
+    return null;
+};
+
+const tryAllocatePresentToParticipants = (
+    participants,
+    numberOfPresent,
+    forbiddenSet
+) => {
+    const allocation = {};
+    const receivers = [];
+    for (const giver of participants) {
+        allocation[giver] = [];
+    }
+    for (let i = 0; i < numberOfPresent; i++) {
+        receivers.push(...participants.slice());
+    }
+
+    for (let i = 0; i < participants.length; i++) {
+        const giver = participants[i];
+
+        for (let j = 0; j < numberOfPresent; j++) {
+            let validReceivers = receivers.filter(
+                (receiver) =>
+                    receiver !== giver &&
+                    allocation[giver].indexOf(receiver) === -1 &&
+                    !forbiddenSet.has(`${giver}->${receiver}`)
+            );
+
+            if (validReceivers.length === 0) {
+                // No valid receiver for this giver: this attempt failed
+                return null;
+            }
+
+            const randomIndex = Math.floor(
+                Math.random() * validReceivers.length
+            );
+            const receiver = validReceivers[randomIndex];
+            allocation[giver].push(receiver);
+            receivers.splice(receivers.indexOf(receiver), 1);
+        }
+    }
+
+    return allocation;
+};
