@@ -6,6 +6,16 @@
             rel="stylesheet"
             href="https://cdn.simplecss.org/simple.min.css"
         />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            rel="preconnect"
+            href="https://fonts.gstatic.com"
+            crossorigin
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;500;700&family=Press+Start+2P&display=swap"
+            rel="stylesheet"
+        />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link
             rel="stylesheet"
@@ -16,6 +26,7 @@
         <title>Secret Santa 🎁 - Admin panel</title>
     </head>
     <body>
+        <canvas id="snow-canvas"></canvas>
         <div class="container">
             <h1>Secret Santa - Admin panel</h1>
             <h2>List of santas</h2>
@@ -56,5 +67,10 @@
                     $('#santas').innerHTML += innerTable;
                 });
         </script>
+        <script
+            type="text/javascript"
+            src="./public/assets/js/pixel-background.js"
+            defer
+        ></script>
     </body>
 </html>

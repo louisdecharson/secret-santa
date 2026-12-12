@@ -6,6 +6,16 @@
             rel="stylesheet"
             href="https://cdn.simplecss.org/simple.min.css"
         />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            rel="preconnect"
+            href="https://fonts.gstatic.com"
+            crossorigin
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;500;700&family=Press+Start+2P&display=swap"
+            rel="stylesheet"
+        />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link
             rel="stylesheet"
@@ -15,12 +25,20 @@
         />
         <title>Secret Santa</title>
         <style>
+            body {
+                min-height: 100vh;
+                min-height: 100svh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
             .container {
                 max-width: 400px;
             }
         </style>
     </head>
     <body>
+        <canvas id="snow-canvas"></canvas>
         <div class="container">
             <h1>Welcome to Secret Santa 🎅!</h1>
             <div class="button-container">
@@ -28,5 +46,10 @@
                 <a href="join" class="button">Join a Santa 🎉</a>
             </div>
         </div>
+        <script
+            type="text/javascript"
+            src="./public/assets/js/pixel-background.js"
+            defer
+        ></script>
     </body>
 </html>

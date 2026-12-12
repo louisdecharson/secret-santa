@@ -16,6 +16,16 @@ function Page({ children }: PropsWithChildren) {
                     rel="stylesheet"
                     href="https://cdn.simplecss.org/simple.min.css"
                 />
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link
+                    rel="preconnect"
+                    href="https://fonts.gstatic.com"
+                    crossOrigin="anonymous"
+                />
+                <link
+                    href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;500;700&family=Press+Start+2P&display=swap"
+                    rel="stylesheet"
+                />
                 <link
                     rel="stylesheet"
                     href="./public/assets/css/santa.css"
@@ -24,6 +34,7 @@ function Page({ children }: PropsWithChildren) {
                 />
             </head>
             <body>
+                <canvas id="snow-canvas"></canvas>
                 <div className="container">
                     <h1>
                         <a href="/" className="nodecorate">
@@ -32,6 +43,11 @@ function Page({ children }: PropsWithChildren) {
                     </h1>
                     {children}
                 </div>
+                <script
+                    type="text/javascript"
+                    src="./public/assets/js/pixel-background.js"
+                    defer
+                ></script>
             </body>
         </html>
     );

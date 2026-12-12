@@ -1,96 +1,230 @@
+/* ===== Retro sports-bar Christmas theme ===== */
 :root,
 ::backdrop {
-    --text: #ffffff;
-    --bg: #375937;
-    --alert-color: #ffffff;
-    --alert-bg-color: #999999;
-    --muted-color: #bbbbbb;
-    --accent: #e33c3b;
-    --gold: #e0c570;
-    --accent-hover: #003d00;
+    --bg: #2f6b3f; /* retro green */
+    --panel: #265a35; /* darker green panel */
+    --ink: #14361f; /* dark green, used for borders & hard shadows */
+    --text: #fff8ea; /* cream */
+    --dot: rgba(255, 255, 255, 0.07);
+    --red: #d64533;
+    --red-dark: #b03224;
+    --green: #2e8b3a;
+    --gold: #ffd23f;
+    --muted-color: #bcd8c0;
+    --alert-color: #14361f;
+    --alert-bg-color: #ffd23f;
+    --accent: #d64533;
+    --accent-hover: #b03224;
+    --border: var(--ink);
+    --field-bg: #fff8ea;
+    --field-ink: #2b1d12;
 }
 @media (prefers-color-scheme: dark) {
     :root,
     ::backdrop {
-        --text: #efefef;
-        --bg: #003d00; /* A darker background color for dark mode */
-        --alert-color: #999999;
-        --alert-bg-color: #444444;
-        --muted-color: #999999; /* Adjusted for better visibility in dark mode */
-        --accent: #cd3700; /* A vibrant red for accent in dark mode */
-        --gold: #d4af37; /* A slightly darker gold color */
-        --accent-hover: #375937;
+        --bg: #123a26; /* night green */
+        --panel: #0f2f1e;
+        --ink: #071d10;
+        --text: #fff8ea;
+        --dot: rgba(255, 255, 255, 0.06);
+        --red: #e05a47;
+        --red-dark: #c24634;
+        --green: #2e8b3a;
+        --gold: #ffd23f;
+        --muted-color: #9dbfa8;
+        --alert-color: #14361f;
+        --alert-bg-color: #ffd23f;
+        --accent: #e05a47;
+        --accent-hover: #ff7a66;
+        --border: var(--ink);
+        --field-bg: #fff8ea;
+        --field-ink: #2b1d12;
     }
 }
 
-.container {
-    margin: 2rem auto;
+/* Pixel snow canvas sits behind everything */
+#snow-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+html {
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
 }
 body {
+    background: transparent;
+    color: var(--text);
+    font-family: 'Chakra Petch', 'Space Grotesk', system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
     max-width: 41rem;
     margin-right: auto;
     margin-left: auto;
 }
-button.alert {
-    background-color: var(--alert-bg-color);
-    color: var(--alert-color);
-    border-color: var(--alert-bg-color);
+.container {
+    position: relative;
+    z-index: 1;
+    margin: 2rem auto;
+    padding: 0 1rem;
 }
-.santaField {
-    font-size: 1rem;
+
+/* Typography: retro everywhere, cream on green for contrast */
+h1,
+h2,
+h3,
+h4 {
+    font-family: 'Bungee', 'Arial Black', sans-serif;
+    color: var(--text);
+    text-shadow: 3px 3px 0 var(--ink);
+    line-height: 1.25;
 }
-.text-gold {
-    color: var(--gold);
+h1 {
+    font-size: clamp(1.4rem, 5.5vw, 2.4rem);
 }
-.text-muted {
-    color: var(--muted-color);
+h2 {
+    font-size: clamp(1.1rem, 4vw, 1.6rem);
 }
-.italic {
-    font-style: italic;
+h3 {
+    font-size: clamp(0.95rem, 3.4vw, 1.25rem);
 }
 h4 {
+    font-size: 0.8rem;
     margin-top: 0.1rem;
-    margin-bottom: 0.1rem;
+    margin-bottom: 0.4rem;
+    color: var(--gold);
+    text-shadow: 2px 2px 0 var(--ink);
 }
-input {
-    margin-right: 0.5rem;
+a {
+    color: var(--gold);
+}
+.pixel {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.6rem;
+    line-height: 1.6;
+}
+
+/* Chunky retro buttons */
+button,
+.button,
+a.button {
+    font-family: 'Chakra Petch', 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    background: var(--red);
+    color: #fff8ea !important;
+    border: 3px solid var(--ink);
+    border-radius: 0.5rem;
+    box-shadow: 3px 3px 0 var(--ink);
+    padding: 0.55rem 0.9rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition:
+        transform 0.08s ease,
+        box-shadow 0.08s ease,
+        background-color 0.15s;
+}
+button:hover,
+.button:hover,
+a.button:hover {
+    background: var(--red-dark);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+button:active,
+.button:active,
+a.button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+button.alert,
+a.button.alert {
+    background: var(--alert-bg-color);
+    color: var(--alert-color) !important;
 }
 button:disabled {
-    background-color: var(--accent);
-    border-color: var(--accent);
+    background: var(--muted-color);
+    border-color: var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Retro inputs: cream fields with dark pixel text */
+input,
+select,
+textarea {
+    font-family: 'Chakra Petch', 'Space Grotesk', system-ui, sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    background: var(--field-bg);
+    color: var(--field-ink);
+    border: 3px solid var(--ink);
+    border-radius: 0.5rem;
+    box-shadow: 2px 2px 0 var(--ink);
+    padding: 0.45rem 0.6rem;
+    margin-right: 0.5rem;
+}
+input::placeholder,
+textarea::placeholder {
+    color: #9a8a70;
+}
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 3px solid var(--gold);
+    outline-offset: 1px;
 }
 input:disabled {
-    background-color: inherit !important;
-    border-color: var(--border);
-    color: var(--text) !important;
-    opacity: 1 !important;
+    background: var(--field-bg) !important;
+    border-color: var(--ink);
+    color: var(--field-ink) !important;
+    opacity: 0.65 !important;
+    box-shadow: none;
 }
-button {
-    color: var(--text) !important;
-}
-.button {
-    color: var(--text);
-}
-a.button {
-    color: var(--text) !important;
+
+/* Panels & cards: sticker look with hard shadow */
+.rounded-div,
+.card {
+    background: var(--panel);
+    border: 3px solid var(--ink);
+    border-radius: 0.75rem;
+    box-shadow: 5px 5px 0 var(--ink);
+    padding: 1rem;
 }
 .card {
-    padding: 1rem;
-    border-radius: 0.5rem;
     text-align: center;
     margin: 0 auto;
 }
 .participant-card {
-    border-radius: 8px;
+    border: 3px solid var(--ink);
+    border-radius: 0.6rem;
+    background: var(--panel);
+    box-shadow: 3px 3px 0 var(--ink);
     padding: 10px;
     margin: 0.5rem;
     cursor: pointer;
-    transition: background-color 0.3s;
+    transition:
+        background-color 0.15s,
+        transform 0.08s,
+        box-shadow 0.08s;
+}
+.participant-card:nth-child(odd) {
+    transform: rotate(-0.4deg);
+}
+.participant-card:nth-child(even) {
+    transform: rotate(0.4deg);
 }
 .participant-card:hover {
-    background-color: var(--gold);
-    border-color: var(--gold);
-    color: var(--accent) !important;
+    background: var(--gold);
+    color: var(--alert-color) !important;
+    border-color: var(--ink);
+    transform: translate(-1px, -1px) rotate(0deg);
+    box-shadow: 4px 4px 0 var(--ink);
 }
 .participant-list {
     display: flex;
@@ -100,18 +234,17 @@ a.nodecorate {
     text-decoration: none;
     color: var(--text);
 }
-.button {
-    text-align: center;
-}
+
 .button-container {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.6rem;
 }
 .input-container {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
 table,
@@ -120,14 +253,25 @@ tr,
 td {
     background-color: transparent !important;
 }
+th {
+    font-family: 'Chakra Petch', 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--gold);
+    border-bottom: 3px solid var(--ink);
+}
+td {
+    border-bottom: 1px dashed var(--muted-color);
+}
+
 #nameDisplay {
-    font-size: 1.44rem;
+    font-size: 1.2rem;
     font-weight: bold;
     margin-top: 0.5rem;
     margin-bottom: 0.5rem;
 }
 #budgetDisplay {
-    font-size: 1.2rem;
+    font-size: 1rem;
     margin-top: 0.5rem;
 }
 .wish-list-container {
@@ -141,9 +285,8 @@ td {
     padding-left: 1rem;
     list-style: none;
 }
-
 .buddy {
-    border-bottom: 1px solid var(--border);
+    border-bottom: 2px dashed var(--muted-color);
     margin-bottom: 0.5rem;
     padding-bottom: 0.3rem;
 }
@@ -156,25 +299,28 @@ td {
     text-decoration-color: var(--muted-color);
 }
 .wish-lock {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     padding: 0.2rem;
     margin-left: 0.5rem;
-    margin-bottom: 0 rem;
-    margin-top: 0rem;
+    margin-bottom: 0;
+    margin-top: 0;
     margin-right: 0.5rem;
 }
-@media (max-width: 720px) {
-    .button-container {
-        flex-direction: column;
-    }
-    .delete-button {
-        flex: 0;
-    }
+.delete-button {
+    background: var(--gold);
+    color: var(--alert-color) !important;
 }
-.rounded-div {
-    background-color: rgba(255, 255, 255, 0.05);
-    padding: 1rem 1rem 1rem 1rem;
-    border-radius: 1rem;
+.santaField {
+    font-size: 0.9rem;
+}
+.text-gold {
+    color: var(--gold);
+}
+.text-muted {
+    color: var(--muted-color);
+}
+.italic {
+    font-style: italic;
 }
 #allocateSantaButton {
     margin-top: 0.3rem;
@@ -190,4 +336,20 @@ td {
 }
 .mt {
     margin-top: 1rem;
+}
+
+@media (max-width: 720px) {
+    .button-container {
+        flex-direction: column;
+    }
+    .delete-button {
+        flex: 0;
+    }
+    .container {
+        margin: 1rem auto;
+    }
+    .rounded-div,
+    .card {
+        box-shadow: 3px 3px 0 var(--ink);
+    }
 }
