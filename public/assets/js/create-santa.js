@@ -44,7 +44,7 @@ const addForbiddenPair = () => {
         return;
     }
     if (giver === receiver) {
-        displayErrorForm('Error: a participant cannot be forbidden from giving to themselves');
+        displayErrorForm(window.t('errorForbiddenSelf'));
         return;
     }
     if (
@@ -115,7 +115,7 @@ const generateAllocation = () => {
         );
         if (presentsAllocation === null) {
             displayErrorForm(
-                'Error: impossible to allocate presents with these forbidden allocations. Please remove some of them or add more participants.'
+                window.t('errorImpossible')
             );
             return;
         }
@@ -123,12 +123,12 @@ const generateAllocation = () => {
             for (const receiver of receivers) {
                 $(
                     '#santaPresents_0'
-                ).innerHTML += `<li>${idToName[giver]} gives to ${idToName[receiver]}</li>`;
+                ).innerHTML += `<li>${window.t('givesTo', { giver: idToName[giver], receiver: idToName[receiver] })}</li>`;
             }
         }
         $('#allocateSantaText').innerHTML =
-            'Not happy with the allocation ? Allocate Santas again';
-        $('#allocateSantaButton').innerHTML = '🔄 Reallocate Santas';
+            window.t('notHappy');
+        $('#allocateSantaButton').innerHTML = window.t('reallocate');
         $('#presents_allocation').style.display = 'block';
         presentsAllocated = true;
     } else {
@@ -233,7 +233,7 @@ const validateForm = (formData) => {
     }
     if (nbParticipants <= nbPresents) {
         const nbPresentsMax = nbParticipants - 1;
-        return `Error: For ${nbParticipants} participants, the maximum number of presents is ${nbPresentsMax}`;
+        return window.t('errorMaxPresents', { nb: nbParticipants, max: nbPresentsMax });
     }
     return '';
 };
@@ -261,7 +261,7 @@ const submitSantaForm = () => {
             .catch((error) => {
                 $(
                     '#error'
-                ).innerHTML = `Internal server error when creating the santa. There is nothing you can do on your side unfortunately. Reach out to developers with the error message: ${error}`;
+                ).innerHTML = window.t('serverError', { error: error });
                 console.log(error);
             });
     } else {
@@ -284,7 +284,7 @@ const displaySanta = (santaInfo) => {
     santaId = santaInfo.id;
     $(
         '#santaNumberOfPresent'
-    ).innerHTML = `${santaInfo.numberOfPresent} present per participant`;
+    ).innerHTML = `${santaInfo.numberOfPresent} ${window.t('presentPerParticipant')}`;
     const idToName = {};
     for (const participant of santaInfo.participants) {
         idToName[participant.id] = participant.name;
@@ -292,11 +292,9 @@ const displaySanta = (santaInfo) => {
     }
     $(
         '#nbParticipants'
-    ).innerHTML = `${santaInfo.participants.length} participants`;
+    ).innerHTML = `${santaInfo.participants.length} ${window.t('participantsUnit')}`;
     for (const present of santaInfo.presents) {
-        $('#santaPresents').innerHTML += `<li>${
-            idToName[present.fromParticipantId]
-        } gives to ${idToName[present.toParticipantId]}</li>`;
+        $('#santaPresents').innerHTML += `<li>${window.t('givesTo', { giver: idToName[present.fromParticipantId], receiver: idToName[present.toParticipantId] })}</li>`;
     }
     $('#view').style.display = 'block';
     $('#create').style.display = 'none';
@@ -306,7 +304,7 @@ const shareSanta = () => {
     navigator.clipboard.writeText(santaURL);
     $(
         '#shareSantaText'
-    ).innerHTML = `Copied link <a href=${santaURL}>${santaURL}</a> to your clipboard, share it with your friends !`;
+    ).innerHTML = window.t('shareCopied', { url: santaURL });
 };
 
 // Display existing santa form if existing otherwise display create form

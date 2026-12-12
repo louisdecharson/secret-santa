@@ -28,17 +28,18 @@
     <body>
         <canvas id="snow-canvas"></canvas>
         <div class="container">
-            <h1>Secret Santa - Admin panel</h1>
-            <h2>List of santas</h2>
+            <p class="lang-switch center pixel"><a href="?lang=en" data-lang="en">🇬🇧 EN</a> · <a href="?lang=fr" data-lang="fr">🇫🇷 FR</a></p>
+            <h1 data-i18n="adminTitle">Secret Santa - Admin panel</h1>
+            <h2 data-i18n="adminList">List of santas</h2>
             <table id="santas">
                 <tr>
-                    <th>Santa Id</th>
-                    <th>Name</th>
-                    <th>Date creation</th>
-                    <th>Nb of participants</th>
-                    <th>Nb of presents</th>
-                    <th>Budget</th>
-                    <th>Join</th>
+                    <th data-i18n="thId">Santa Id</th>
+                    <th data-i18n="thName">Name</th>
+                    <th data-i18n="thDate">Date creation</th>
+                    <th data-i18n="thNbParticipants">Nb of participants</th>
+                    <th data-i18n="thNbPresents">Nb of presents</th>
+                    <th data-i18n="thBudget">Budget</th>
+                    <th data-i18n="thJoin">Join</th>
                 </tr>
             </table>
         </div>
@@ -55,18 +56,23 @@
                         innerTable += `
 <tr>
 <td><a href=${baseURL}/create?santaId=${santa.id}>${santa.id}</a></td>
-<td>${santa.name || 'No name'}</td>
+<td>${santa.name || (window.t ? window.t('noName') : 'No name')}</td>
 <td>${santa.createdAt}</td>
 <td>${santa.participants.length}</td>
 <td>${santa.numberOfPresent}</td>
-<td>${santa.budget || 'No budget'}</td>
-<td><a class="button" href=${baseURL}/join?id=${santa.id}>Join</a></td>
+<td>${santa.budget || (window.t ? window.t('noBudget') : 'No budget')}</td>
+<td><a class="button" href=${baseURL}/join?id=${santa.id}>${window.t ? window.t('join') : 'Join'}</a></td>
 </tr>
                         `;
                     }
                     $('#santas').innerHTML += innerTable;
                 });
         </script>
+        <script
+            type="text/javascript"
+            src="./public/assets/js/i18n.js"
+            defer
+        ></script>
         <script
             type="text/javascript"
             src="./public/assets/js/pixel-background.js"

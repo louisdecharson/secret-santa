@@ -3,7 +3,7 @@
     "version": "1.0.50",
     "scripts": {
         "postinstall": "bunx prisma generate",
-        "start": "bunx prisma generate && bun run src/index.ts",
+        "start": "bun run src/index.ts",
         "dev": "bunx prisma generate && bun run --watch src/index.ts",
         "test": "tap run"
     },

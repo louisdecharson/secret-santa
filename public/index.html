@@ -40,12 +40,21 @@
     <body>
         <canvas id="snow-canvas"></canvas>
         <div class="container">
-            <h1>Welcome to Secret Santa 🎅!</h1>
+            <p class="lang-switch center pixel">
+                <a href="?lang=en" data-lang="en">🇬🇧 EN</a> ·
+                <a href="?lang=fr" data-lang="fr">🇫🇷 FR</a>
+            </p>
+            <h1 data-i18n="homeTitle">Welcome to Secret Santa 🎅!</h1>
             <div class="button-container">
-                <a href="create" class="button">Create a Santa 🎁</a>
-                <a href="join" class="button">Join a Santa 🎉</a>
+                <a href="create" class="button" data-i18n="homeCreate">Create a Santa 🎁</a>
+                <a href="join" class="button" data-i18n="homeJoin">Join a Santa 🎉</a>
             </div>
         </div>
+        <script
+            type="text/javascript"
+            src="./public/assets/js/i18n.js"
+            defer
+        ></script>
         <script
             type="text/javascript"
             src="./public/assets/js/pixel-background.js"

@@ -8,16 +8,18 @@ import { renderToReadableStream } from 'react-dom/server.browser';
 import { renderToString } from 'react-dom/server';
 import App from '../frontend/App.tsx';
 
-await Bun.build({
-    entrypoints: ['./frontend/index.tsx'],
-    outdir: './public'
-});
 const db = new PrismaClient();
 const hostname = '0.0.0.0';
 const port = process.env.PORT || 3000;
+// Bind the port first so the machine is reachable immediately,
+// then build the frontend bundle in the background.
 const app = new Elysia().use(html()).use(staticPlugin()).listen({
     port: port,
     hostname: hostname
+});
+const frontendBuild = Bun.build({
+    entrypoints: ['./frontend/index.tsx'],
+    outdir: './public'
 });
 
 app.get('/', () => Bun.file('public/index.html').text());
@@ -44,7 +46,8 @@ app.get(
     },
     {
         query: t.Object({
-            id: t.Optional(t.String())
+            id: t.Optional(t.String()),
+            lang: t.Optional(t.String())
         })
     }
 );

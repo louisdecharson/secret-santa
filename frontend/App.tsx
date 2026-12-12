@@ -3,6 +3,7 @@ import Page from './components/Page';
 import EnterId from './components/EnterId';
 import PickParticipant from './components/PickParticipant';
 import ViewPresent from './components/ViewPresent';
+import { detectLang, makeT, Lang } from './i18n';
 
 interface AppProps {
     id: string;
@@ -25,6 +26,8 @@ export default function App({ id }: AppProps) {
     const [giveToList, setGiveToList] = useState(null);
     const [wishList, setWishList] = useState([]);
     const [budget, setBudget] = useState(null);
+    const [lang, setLang] = useState<Lang>('en');
+    const t = makeT(lang);
     const getBaseURL = () => {
         return location.protocol + '//' + location.host;
     };
@@ -80,6 +83,21 @@ export default function App({ id }: AppProps) {
         });
     };
     useEffect(() => {
+        const detected = detectLang();
+        setLang(detected);
+        // keep the current query (e.g. santa id) when switching language
+        document
+            .querySelectorAll('.lang-switch a')
+            .forEach((a) => {
+                const url = new URL(window.location.href);
+                url.searchParams.set(
+                    'lang',
+                    a.getAttribute('data-lang') || 'en'
+                );
+                a.setAttribute('href', url.toString());
+            });
+    }, []);
+    useEffect(() => {
         if (_id === undefined) {
             if (document === undefined) {
                 _id = 1;
@@ -107,23 +125,24 @@ export default function App({ id }: AppProps) {
     }, []);
     if (loading) {
         return (
-            <Page>
-                <div>Loading...</div>
+            <Page lang={lang}>
+                <div>{t('loading')}</div>
             </Page>
         );
     }
     return (
-        <Page>
+        <Page lang={lang}>
             {santaId ? (
                 <>
                     <SantaName santaName={santaInfo.name}></SantaName>
                     <PickParticipant
                         participants={santaInfo.participants}
                         handleParticipantClick={handleParticipantClick}
+                        t={t}
                     ></PickParticipant>
                 </>
             ) : (
-                <EnterId joinSanta={() => joinSanta()}></EnterId>
+                <EnterId joinSanta={() => joinSanta()} t={t}></EnterId>
             )}
             {viewPresent ? (
                 <ViewPresent
@@ -132,6 +151,7 @@ export default function App({ id }: AppProps) {
                     giveToList={giveToList}
                     initialWishList={wishList}
                     budget={budget}
+                    t={t}
                 ></ViewPresent>
             ) : null}
         </Page>

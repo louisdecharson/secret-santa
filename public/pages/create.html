@@ -22,39 +22,40 @@
     <canvas id="snow-canvas"></canvas>
     <div class="container">
       <div id="create" style="display: block">
-        <h1>Create a Secret Santa 🎁</h1>
+        <p class="lang-switch center pixel"><a href="?lang=en" data-lang="en">🇬🇧 EN</a> · <a href="?lang=fr" data-lang="fr">🇫🇷 FR</a></p>
+        <h1 data-i18n="createTitle">Create a Secret Santa 🎁</h1>
         <!-- <div class="text-gold italic">Christmas is coming ❄️!</div> -->
         <form method="POST" id="santaForm">
           <p>
-            <label>Give it a name 📍</label>
+            <label data-i18n="createName">Give it a name 📍</label>
             <input type="text" name="name" placeholder="Name" />
           </p>
           <div id="participants">
-            <h4>Who is participating 🕺 ?</h4>
+            <h4 data-i18n="createParticipants">Who is participating 🕺 ?</h4>
             <span id="participants_end"></span>
           </div>
-          <button type="button" onclick="createParticipant()">
+          <button type="button" onclick="createParticipant()" data-i18n="addParticipant">
             Add participant
           </button>
           <div id="forbidden_allocations">
-            <h4>Forbidden allocations (optional) 🚫</h4>
+            <h4 data-i18n="forbiddenTitle">Forbidden allocations (optional) 🚫</h4>
             <span class="italic text-muted"
-              >Someone should not give a gift to someone else</span
+               data-i18n="forbiddenHint">Someone should not give a gift to someone else</span
             >
             <div class="input-container">
               <select id="forbiddenGiver"></select>
-              <span>does not give to</span>
+              <span data-i18n="forbiddenGiver">does not give to</span>
               <select id="forbiddenReceiver"></select>
-              <button type="button" onclick="addForbiddenPair()">Add</button>
+              <button type="button" onclick="addForbiddenPair()" data-i18n="forbiddenAdd">Add</button>
             </div>
             <ul id="forbiddenList"></ul>
           </div>
           <p>
-            <label>Number of presents per participant 🎁</label>
+            <label data-i18n="numberOfPresent">Number of presents per participant 🎁</label>
             <input type="number" name="numberOfPresent" value="1" />
           </p>
           <div id="presents_allocation" class="rounded-div">
-            <h4 id="whogives" style="margin-top: 0px">Who gives to whom 🎁</h4>
+            <h4 id="whogives" style="margin-top: 0px" data-i18n="whoGives">Who gives to whom 🎁</h4>
             <ul id="santaPresents_0"></ul>
           </div>
           <div id="allocateSanta">
@@ -64,13 +65,14 @@
                 type="button"
                 onclick="generateAllocation()"
                 id="allocateSantaButton"
+                data-i18n="allocate"
               >
                 Allocate Santas
               </button>
             </div>
           </div>
           <p>
-            <label>Add a budget (optional) 🤑</label>
+            <label data-i18n="budget">Add a budget (optional) 🤑</label>
             <input type="text" name="budget" />
           </p>
           <p class="italic text-gold" id="error"></p>
@@ -80,45 +82,51 @@
               value="save"
               class="disabled"
               onclick="submitSantaForm()"
+              data-i18n="createButton"
             >
               Create
             </button>
-            <button class="alert" type="reset" onclick="this.form.reset();">
+            <button class="alert" type="reset" onclick="this.form.reset();" data-i18n="resetButton">
               Reset
             </button>
           </div>
         </form>
       </div>
       <div id="view" style="display: none">
-        <h1>Ho-ho-ho Santa is coming 🎉 !</h1>
+        <h1 data-i18n="viewTitle">Ho-ho-ho Santa is coming 🎉 !</h1>
         <div id="nameDisplay" style="display: none">
           <span>Welcome to Secret Santa </span>
           <span id="santaName" class="text-gold"></span>
         </div>
         <div class="santaField italic">
-          <span>Secret Santa Id: </span
+          <span data-i18n="santaId">Secret Santa Id: </span
           ><span class="text-gold" id="santaId"></span>
         </div>
         <div id="budgetDisplay" style="display: none">
-          <span>Budget 💸: </span>
+          <span data-i18n="budgetDisplayLabel">Budget 💸: </span>
           <span class="text-gold" id="santaBudget"></span>
         </div>
 
         <div>
-          <h4>Santa's Team ☃️</h4>
+          <h4 data-i18n="team">Santa's Team ☃️</h4>
           <div class="text-gold italic" id="nbParticipants"></div>
           <ul id="santaParticipants"></ul>
         </div>
         <div>
-          <h4>Who gives to whom 🎁</h4>
+          <h4 data-i18n="whoGivesView">Who gives to whom 🎁</h4>
           <div class="text-gold italic" id="santaNumberOfPresent"></div>
           <ul id="santaPresents"></ul>
         </div>
         <div class="button-container">
-          <button type="button" onclick="shareSanta()">Share Santa</button>
+          <button type="button" onclick="shareSanta()" data-i18n="share">Share Santa</button>
         </div>
         <div class="text-gold italic" id="shareSantaText"></div>
       </div>
+      <script
+        type="text/javascript"
+        src="./public/assets/js/i18n.js"
+        defer
+      ></script>
       <script
         type="text/javascript"
         src="./public/assets/js/create-santa.js"

@@ -2,16 +2,22 @@ import React from 'react';
 
 type EnterIdProps = {
     joinSanta: () => void;
+    t: (key: string) => string;
 };
-export default function EnterId({ joinSanta }: EnterIdProps) {
+export default function EnterId({ joinSanta, t }: EnterIdProps) {
     return (
         <div id="joinForm">
-            <h4>Join a Secret Santa 🎄</h4>
-            <p>Enter ID for the Secret Santa you want to join:</p>
-            <input id="santaId" placeholder="Santa ID" maxLength="6" required />
+            <h4>{t('joinTitle')}</h4>
+            <p>{t('joinHint')}</p>
+            <input
+                id="santaId"
+                placeholder={t('santaIdPlaceholder')}
+                maxLength="6"
+                required
+            />
             <div className="button-container">
                 <button type="button" className="button" onClick={joinSanta}>
-                    Join
+                    {t('joinButton')}
                 </button>
             </div>
         </div>

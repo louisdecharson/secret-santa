@@ -19,7 +19,8 @@ primary_region = "cdg"
 [http_service]
   internal_port = 3000
   force_https = true
-  auto_stop_machines = true
+  # keep one machine warm so requests never hit a cold start
+  auto_stop_machines = false
   auto_start_machines = true
-  min_machines_running = 0
+  min_machines_running = 1
   processes = ["app"]

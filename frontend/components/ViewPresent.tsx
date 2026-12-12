@@ -8,9 +8,10 @@ type ViewPresentProps = {
     giveToList: string[];
     wishList: Wish[];
     onWishCheck: (wishId: string, participantId: string) => void;
+    t: (key: string, vars?: Record<string, string>) => string;
 };
 
-function WishItem({ id, onChange, onDelete, item, locked }) {
+function WishItem({ id, onChange, onDelete, item, locked, t }) {
     const [visible, setVisible] = useState(true);
     const [debouncedText, setDebouncedText] = useState(item);
 
@@ -36,12 +37,12 @@ function WishItem({ id, onChange, onDelete, item, locked }) {
                 type="button"
                 onClick={() => onDelete(id)}
             >
-                {locked ? 'Remove' : 'Delete'}
+                {locked ? t('remove') : t('delete')}
             </button>
         </div>
     );
 }
-function WishList({ wishList, onWishChange, onWishDelete, loading = false }) {
+function WishList({ wishList, onWishChange, onWishDelete, loading = false, t }) {
     return wishList.length > 0 ? (
         <div id="wishList">
             {wishList.map((wish) => (
@@ -52,18 +53,17 @@ function WishList({ wishList, onWishChange, onWishDelete, loading = false }) {
                     onDelete={onWishDelete}
                     item={wish.item}
                     locked={wish.locked}
+                    t={t}
                 />
             ))}
         </div>
     ) : (
         <div className="italic text-muted">
-            {loading
-                ? 'Loading...'
-                : 'No wishes added yet, you can add a wish using the field below'}
+            {loading ? t('loading') : t('noWishes')}
         </div>
     );
 }
-function AddWishForm({ onWishSubmit }) {
+function AddWishForm({ onWishSubmit, t }) {
     const [value, setValue] = useState('');
     return (
         <form
@@ -77,17 +77,17 @@ function AddWishForm({ onWishSubmit }) {
             <input
                 type="text"
                 id="input-new-wish"
-                placeholder="Add new wish..."
+                placeholder={t('addWishPlaceholder')}
                 name="text"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
             />
-            <button type="submit">Add Wish</button>
+            <button type="submit">{t('addWishButton')}</button>
         </form>
     );
 }
 
-function WishToGive({ initialWish, participantId }) {
+function WishToGive({ initialWish, participantId, t }) {
     const [wish, setWish] = useState(initialWish);
     const [locked, setLocked] = useState(wish.locked || false);
     const [disabled, setDisabled] = useState(false);
@@ -127,15 +127,14 @@ function WishToGive({ initialWish, participantId }) {
             </span>
             {wish.hidden ? (
                 <span className="text-muted ml">
-                    (This present has been removed from the wish list by{' '}
-                    {wish.hiddenBy})
+                    {t('removedBy', { name: wish.hiddenBy })}
                 </span>
             ) : (
                 ''
             )}
             {disabled ? (
                 <span className="text-muted ml">
-                    (Gift already locked by another Santa)
+                    {t('alreadyLocked')}
                 </span>
             ) : (
                 <button
@@ -145,7 +144,7 @@ function WishToGive({ initialWish, participantId }) {
                     defaultChecked={locked}
                     onClick={() => onWishCheck()}
                 >
-                    {!locked ? 'Reserve gift 🔒' : 'Unreserve gift 🔓'}
+                    {!locked ? t('reserveGift') : t('unreserveGift')}
                 </button>
             )}
         </li>
@@ -157,7 +156,8 @@ export default function ViewPresent({
     participantName,
     giveToList,
     initialWishList,
-    budget
+    budget,
+    t
 }: ViewPresentProps) {
     const [wishList, setWishList] = useState(initialWishList);
 
@@ -166,12 +166,13 @@ export default function ViewPresent({
             ☃️ {participant.name}
             {participant.wishList.length > 0 ? (
                 <div className="text-gold italic">
-                    {participant.name}'s wish list:
+                    {t('wishListOf', { name: participant.name })}
                     <ul className="wishes-list">
                         {participant.wishList.map((wish) => (
                             <WishToGive
                                 initialWish={wish}
                                 participantId={participantId}
+                                t={t}
                             />
                         ))}
                     </ul>
@@ -243,10 +244,10 @@ export default function ViewPresent({
 
     return (
         <div className="action">
-            <h3>Welcome to Secret Santa {participantName} 🦌!</h3>
+            <h3>{t('welcome', { name: participantName })}</h3>
             {budget ? (
                 <div className="mb" id="budgetDisplay">
-                    <span>Budget 💸: </span>
+                    <span>{t('budget')}</span>
                     <span className="text-gold" id="santaBudget">
                         {budget}
                     </span>
@@ -255,24 +256,25 @@ export default function ViewPresent({
                 ''
             )}
             <div className="rounded-div mb">
-                <h4>Your buddies</h4>
+                <h4>{t('yourBuddies')}</h4>
                 <span className="text-gold italic">
-                    🎁 You need to find a present for the following person:
+                    {t('needPresent')}
                 </span>
                 <ul className="buddies-list mt-5">{listBuddies}</ul>
             </div>
             <div className="rounded-div">
-                <h4>Your wish list</h4>
+                <h4>{t('wishListTitle')}</h4>
                 <span className="text-gold italic">
-                    Help your Santa find the right present
+                    {t('wishListHint')}
                 </span>
                 <div className="wish-list-container">
                     <WishList
                         wishList={wishList}
                         onWishChange={onWishChange}
                         onWishDelete={onWishDelete}
+                        t={t}
                     />
-                    <AddWishForm onWishSubmit={onWishSubmit} />
+                    <AddWishForm onWishSubmit={onWishSubmit} t={t} />
                 </div>
             </div>
         </div>

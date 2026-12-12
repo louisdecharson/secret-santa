@@ -1,7 +1,8 @@
 import type { PropsWithChildren } from 'react';
 import React from 'react';
+import type { Lang } from '../i18n';
 
-function Page({ children }: PropsWithChildren) {
+function Page({ children, lang = 'en' }: PropsWithChildren<{ lang?: Lang }>) {
     return (
         <html>
             <head>
@@ -36,6 +37,15 @@ function Page({ children }: PropsWithChildren) {
             <body>
                 <canvas id="snow-canvas"></canvas>
                 <div className="container">
+                    <p className="lang-switch center pixel">
+                        <a href="?lang=en" data-lang="en">
+                            🇬🇧 EN
+                        </a>{' '}
+                        ·{' '}
+                        <a href="?lang=fr" data-lang="fr">
+                            🇫🇷 FR
+                        </a>
+                    </p>
                     <h1>
                         <a href="/" className="nodecorate">
                             Secret Santa 🎁
