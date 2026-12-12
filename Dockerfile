@@ -1,7 +1,7 @@
 # syntax = docker/dockerfile:1
 
-# Adjust BUN_VERSION as desired
-ARG BUN_VERSION=1.0.7
+# Adjust BUN_VERSION as desired (>=1.2 reads the text bun.lock lockfile)
+ARG BUN_VERSION=1.2
 FROM oven/bun:${BUN_VERSION} as base
 
 LABEL fly_launch_runtime="Bun"
@@ -20,7 +20,7 @@ RUN apt-get update -qq && \
     apt-get install -y python-is-python3 pkg-config build-essential openssl 
 
 # Install node modules
-COPY --link bun.lockb package.json ./
+COPY --link bun.lock package.json ./
 
 # Install nodejs using n
 ARG NODE_VERSION=20
@@ -31,7 +31,7 @@ RUN curl -L https://raw.githubusercontent.com/tj/n/master/bin/n -o n \
     && rm n \
     && npm install -g n
 
-RUN bun install -ci
+RUN bun install --frozen-lockfile
 
 # Generate Prisma Client
 COPY --link prisma prisma

@@ -1,8 +1,9 @@
 #!/bin/bash -e
 
-# If running the web server then migrate existing database
+# If running the web server then make sure the sqlite database exists
+# and matches the schema (there are no migration files, we use db push)
 if [ "${*}" == "bun run src/index.ts" ]; then
-  bunx prisma migrate deploy
+  bunx prisma db push --skip-generate
 fi
 
 exec "${@}"
