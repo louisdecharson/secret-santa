@@ -20,6 +20,9 @@ FROM base as build
 RUN apt-get update -qq && \
     apt-get install -y python-is-python3 pkg-config build-essential openssl 
 
+# Prisma schema is needed already at install time (postinstall runs prisma generate)
+COPY --link prisma prisma
+
 # Install node modules
 COPY --link bun.lock package.json ./
 
@@ -34,8 +37,7 @@ RUN curl -L https://raw.githubusercontent.com/tj/n/master/bin/n -o n \
 
 RUN bun install --frozen-lockfile
 
-# Generate Prisma Client
-COPY --link prisma prisma
+# Generate Prisma Client (again, now that the full context is available)
 RUN bunx prisma generate
 
 # Copy application code
