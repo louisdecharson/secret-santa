@@ -31,6 +31,7 @@
             <p class="lang-switch center pixel"><a href="?lang=en" data-lang="en">🇬🇧 EN</a> · <a href="?lang=fr" data-lang="fr">🇫🇷 FR</a></p>
             <h1 data-i18n="adminTitle">Secret Santa - Admin panel</h1>
             <h2 data-i18n="adminList">List of santas</h2>
+            <div class="table-wrap">
             <table id="santas">
                 <tr>
                     <th data-i18n="thId">Santa Id</th>
@@ -40,8 +41,10 @@
                     <th data-i18n="thNbPresents">Nb of presents</th>
                     <th data-i18n="thBudget">Budget</th>
                     <th data-i18n="thJoin">Join</th>
+                    <th data-i18n="thTheme">Theme</th>
                 </tr>
             </table>
+            </div>
         </div>
         <script>
             const $ = (selector) => document.querySelector(selector);
@@ -53,7 +56,13 @@
                 .then((santas) => {
                     let innerTable = '';
                     for (const [_, santa] of santas.entries()) {
-                        innerTable += `
+                        const themes = ['default', 'north-pole', 'le-palace', 'chalet'];
+                    const themeOptions = themes
+                        .map(
+                            (th) => `<option value="${th}" ${santa.theme === th ? 'selected' : ''}>${window.t ? window.t('theme_' + th) : th}</option>`
+                        )
+                        .join('');
+                    innerTable += `
 <tr>
 <td><a href=${baseURL}/create?santaId=${santa.id}>${santa.id}</a></td>
 <td>${santa.name || (window.t ? window.t('noName') : 'No name')}</td>
@@ -62,10 +71,25 @@
 <td>${santa.numberOfPresent}</td>
 <td>${santa.budget || (window.t ? window.t('noBudget') : 'No budget')}</td>
 <td><a class="button" href=${baseURL}/join?id=${santa.id}>${window.t ? window.t('join') : 'Join'}</a></td>
+<td><select class="theme-select" data-santa-id="${santa.id}">${themeOptions}</select></td>
 </tr>
                         `;
                     }
                     $('#santas').innerHTML += innerTable;
+                })
+                .then(() => {
+                    // theme switcher: persist on change
+                    for (const sel of document.querySelectorAll('.theme-select')) {
+                        sel.addEventListener('change', async () => {
+                            const santaId = sel.getAttribute('data-santa-id');
+                            await fetch(`${baseURL}/santa/${santaId}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ theme: sel.value })
+                            });
+                            document.documentElement.setAttribute('data-theme', sel.value);
+                        });
+                    }
                 });
         </script>
         <script

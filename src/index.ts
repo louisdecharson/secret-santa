@@ -47,7 +47,8 @@ app.get(
     {
         query: t.Object({
             id: t.Optional(t.String()),
-            lang: t.Optional(t.String())
+            lang: t.Optional(t.String()),
+            theme: t.Optional(t.String())
         })
     }
 );
@@ -77,6 +78,23 @@ app.get('/santa/:id', async ({ params: { id } }) => {
             },
             presents: true
         }
+    });
+});
+
+app.put('/santa/:id', async ({ params: { id }, body }) => {
+    const data = {};
+    if (body && THEMES.includes(body.theme)) {
+        data.theme = body.theme;
+    }
+    if (body && typeof body.name === 'string') {
+        data.name = body.name;
+    }
+    if (body && typeof body.budget === 'string') {
+        data.budget = body.budget;
+    }
+    return db.santa.update({
+        where: { id: parseInt(id) },
+        data
     });
 });
 
@@ -151,10 +169,12 @@ app.put('/wish/:id', async ({ params: { id }, body }) => {
 console.log(
     `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
 );
+const THEMES = ['default', 'north-pole', 'le-palace', 'chalet'];
 const createSanta = async (formData) => {
     const parsedData = {
         name: formData.name || null,
         numberOfPresent: parseInt(formData.numberOfPresent),
+        theme: THEMES.includes(formData.theme) ? formData.theme : 'default',
         participants: {
             create: []
         },
@@ -162,9 +182,9 @@ const createSanta = async (formData) => {
         budget: formData.budget || null
     };
     for (const [key, value] of Object.entries(formData)) {
-        if (key.startsWith('participants_')) {
+        if (key.startsWith('participants_') && value.trim() !== '') {
             parsedData.participants.create.push({
-                name: value
+                name: value.trim()
             });
         }
     }

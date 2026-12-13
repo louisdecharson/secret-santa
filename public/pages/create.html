@@ -37,19 +37,37 @@
           <button type="button" onclick="createParticipant()" data-i18n="addParticipant">
             Add participant
           </button>
-          <div id="forbidden_allocations">
-            <h4 data-i18n="forbiddenTitle">Forbidden allocations (optional) 🚫</h4>
+          <h4 class="mt" data-i18n="bulkTitle">…or add several at once 🚀</h4>
+          <div class="input-container">
+            <input
+              type="text"
+              id="bulkParticipants"
+              data-i18n-placeholder="bulkPlaceholder"
+              placeholder="Gaspard, Melchior, Balthazar..."
+            />
+            <button type="button" onclick="bulkAddParticipants()" data-i18n="bulkAdd">
+              Add
+            </button>
+          </div>
+          <p class="text-muted italic" data-i18n="bulkHint">
+            Tip: paste several names separated by commas to add them all at
+            once
+          </p>
+          <details id="forbidden_allocations">
+            <summary>
+              <h4 data-i18n="forbiddenTitle">Forbidden allocations (optional) 🚫</h4>
+            </summary>
             <span class="italic text-muted"
                data-i18n="forbiddenHint">Someone should not give a gift to someone else</span
             >
-            <div class="input-container">
+            <div class="input-container mt-5">
               <select id="forbiddenGiver"></select>
               <span data-i18n="forbiddenGiver">does not give to</span>
               <select id="forbiddenReceiver"></select>
               <button type="button" onclick="addForbiddenPair()" data-i18n="forbiddenAdd">Add</button>
             </div>
             <ul id="forbiddenList"></ul>
-          </div>
+          </details>
           <p>
             <label data-i18n="numberOfPresent">Number of presents per participant 🎁</label>
             <input type="number" name="numberOfPresent" value="1" />
@@ -74,6 +92,25 @@
           <p>
             <label data-i18n="budget">Add a budget (optional) 🤑</label>
             <input type="text" name="budget" />
+          </p>
+          <p>
+            <label data-i18n="themeLabel">Theme 🎨</label>
+            <select
+              name="theme"
+              id="themeSelect"
+              onchange="document.documentElement.setAttribute('data-theme', this.value)"
+            >
+              <option value="default" data-i18n="theme_default" selected>
+                Default (pine forest) 🎄
+              </option>
+              <option value="north-pole" data-i18n="theme_north_pole">
+                North Pole ❄️
+              </option>
+              <option value="le-palace" data-i18n="theme_le_palace">
+                Le Palace 🪩
+              </option>
+              <option value="chalet" data-i18n="theme_chalet">Chalet 🔥</option>
+            </select>
           </p>
           <p class="italic text-gold" id="error"></p>
           <div class="button-container">

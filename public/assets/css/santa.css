@@ -1,8 +1,8 @@
 /* ===== Retro sports-bar Christmas theme ===== */
 :root,
 ::backdrop {
-    --bg: #2f6b3f; /* retro green */
-    --panel: #265a35; /* darker green panel */
+    --bg: #1d5c38; /* deep pine green */
+    --panel: #174a2d; /* darker green panel */
     --ink: #14361f; /* dark green, used for borders & hard shadows */
     --text: #fff8ea; /* cream */
     --dot: rgba(255, 255, 255, 0.07);
@@ -19,11 +19,48 @@
     --field-bg: #fff8ea;
     --field-ink: #2b1d12;
 }
+/* ---- Themes (light variants; dark mode overrides below) ---- */
+:root[data-theme='north-pole'] {
+    --bg: #1b3a6b; /* arctic blue */
+    --panel: #14305a;
+    --text: #f0f7ff;
+    --dot: rgba(255, 255, 255, 0.08);
+    --red: #3f7de0;
+    --red-dark: #2f63b8;
+    --gold: #aee2ff; /* ice blue accent */
+    --muted-color: #9db8dd;
+    --accent: #3f7de0;
+    --accent-hover: #2f63b8;
+}
+:root[data-theme='le-palace'] {
+    --bg: #3b1d5e; /* disco purple */
+    --panel: #2a1245;
+    --text: #ffe9f7;
+    --dot: rgba(255, 255, 255, 0.07);
+    --red: #ff4fa3; /* hot pink */
+    --red-dark: #e03a8a;
+    --gold: #ffd23f;
+    --muted-color: #c9a8e8;
+    --accent: #ff4fa3;
+    --accent-hover: #e03a8a;
+}
+:root[data-theme='chalet'] {
+    --bg: #4a2c17; /* warm wood brown */
+    --panel: #3a2312;
+    --text: #fff3e0;
+    --dot: rgba(255, 255, 255, 0.07);
+    --red: #d64533;
+    --red-dark: #b03224;
+    --gold: #ffb84f;
+    --muted-color: #d9b48f;
+    --accent: #d64533;
+    --accent-hover: #b03224;
+}
 @media (prefers-color-scheme: dark) {
     :root,
     ::backdrop {
-        --bg: #123a26; /* night green */
-        --panel: #0f2f1e;
+        --bg: #0e3b24; /* night pine */
+        --panel: #0a2e1c;
         --ink: #071d10;
         --text: #fff8ea;
         --dot: rgba(255, 255, 255, 0.06);
@@ -39,6 +76,30 @@
         --border: var(--ink);
         --field-bg: #fff8ea;
         --field-ink: #2b1d12;
+    }
+    :root[data-theme='north-pole'] {
+        --bg: #0f1e3d; /* arctic night */
+        --panel: #0c1830;
+        --gold: #aee2ff;
+        --muted-color: #7d9cc9;
+        --red: #5b93e8;
+        --red-dark: #3f7de0;
+    }
+    :root[data-theme='le-palace'] {
+        --bg: #241040; /* deep disco night */
+        --panel: #1a0c30;
+        --gold: #ffd23f;
+        --muted-color: #a886d1;
+        --red: #ff5fae;
+        --red-dark: #e03a8a;
+    }
+    :root[data-theme='chalet'] {
+        --bg: #2e1b0e; /* night cabin */
+        --panel: #241407;
+        --gold: #ffb84f;
+        --muted-color: #b08a68;
+        --red: #e05a47;
+        --red-dark: #c24634;
     }
 }
 
@@ -246,12 +307,40 @@ a.nodecorate {
     gap: 0.5rem;
     flex-wrap: wrap;
 }
+/* participant rows: input grows, delete button stays on the same line */
+#participants .input-container {
+    flex-wrap: nowrap;
+}
+#participants .input-container input {
+    flex: 1;
+    min-width: 0;
+    margin-right: 0;
+}
+.delete-button {
+    flex-shrink: 0;
+}
 
 table,
 th,
 tr,
 td {
     background-color: transparent !important;
+}
+/* admin table: horizontally scrollable on small screens */
+.table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.table-wrap table {
+    min-width: 640px;
+    width: 100%;
+    border-collapse: collapse;
+}
+.table-wrap th,
+.table-wrap td {
+    padding: 0.4rem 0.5rem;
+    text-align: left;
+    white-space: nowrap;
 }
 th {
     font-family: 'Chakra Petch', 'Space Grotesk', system-ui, sans-serif;
@@ -325,6 +414,33 @@ td {
 #allocateSantaButton {
     margin-top: 0.3rem;
 }
+/* foldable forbidden-allocations section: styled like the other panels */
+#forbidden_allocations {
+    background: var(--panel);
+    border: 3px solid var(--ink);
+    border-radius: 0.75rem;
+    box-shadow: 5px 5px 0 var(--ink);
+    padding: 1rem;
+    margin: 0.5rem 0;
+}
+#forbidden_allocations summary {
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+#forbidden_allocations summary::-webkit-details-marker {
+    display: none;
+}
+#forbidden_allocations summary::before {
+    content: '▸ ';
+    color: var(--gold);
+}
+#forbidden_allocations[open] summary::before {
+    content: '▾ ';
+}
+#forbidden_allocations summary h4 {
+    display: inline;
+}
 .mb {
     margin-bottom: 1rem;
 }
@@ -349,7 +465,21 @@ td {
         margin: 1rem auto;
     }
     .rounded-div,
-    .card {
+    .card,
+    #forbidden_allocations {
         box-shadow: 3px 3px 0 var(--ink);
+    }
+    /* admin panel on mobile */
+    .table-wrap th,
+    .table-wrap td {
+        font-size: 0.8rem;
+        padding: 0.3rem 0.35rem;
+    }
+    .table-wrap .button {
+        width: 100%;
+        text-align: center;
+    }
+    .theme-select {
+        width: 100%;
     }
 }

@@ -35,6 +35,16 @@ export default function App({ id }: AppProps) {
         const baseURL = getBaseURL();
         const url = `${baseURL}/santa/${_id}`;
         const santaInfo = await fetch(url).then((res) => res.json());
+        // ?theme= URL override wins over the santa record's theme
+        const urlTheme = new URLSearchParams(window.location.search).get('theme');
+        const themes = ['default', 'north-pole', 'le-palace', 'chalet'];
+        const theme =
+            urlTheme && themes.includes(urlTheme)
+                ? urlTheme
+                : santaInfo && santaInfo.theme;
+        if (theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+        }
         return santaInfo;
     };
     let _id = id;

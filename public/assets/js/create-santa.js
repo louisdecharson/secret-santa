@@ -14,7 +14,7 @@ let forbiddenPairs = [];
 const getParticipantNames = () => {
     const names = [];
     for (const [key, value] of getForm().entries()) {
-        if (key.startsWith('participants_') && value) {
+        if (key.startsWith('participants_') && value.trim() !== '') {
             names.push(value);
         }
     }
@@ -76,6 +76,37 @@ const createParticipant = () => {
         .insertAdjacentHTML('beforebegin', html);
     numberOfParticipants += 1;
     refreshParticipantSelects();
+    return participantNb;
+};
+// bulk add: "Gaspard, Melchior, Balthazar" -> fill empty participant fields
+// first, then create one new row per remaining name
+const bulkAddParticipants = () => {
+    const input = document.getElementById('bulkParticipants');
+    const names = input.value
+        .split(',')
+        .map((name) => name.trim())
+        .filter((name) => name.length > 0);
+    // existing participant inputs, in order
+    const existingInputs = Array.from(
+        document.querySelectorAll('#participants input[name^="participants_"]')
+    );
+    for (const name of names) {
+        // reuse the first empty field if any (e.g. the initial blank row)
+        const emptyInput = existingInputs.find(
+            (el) => el.value.trim() === ''
+        );
+        if (emptyInput) {
+            emptyInput.value = name;
+        } else {
+            const nb = createParticipant();
+            document.querySelector(`#participant_${nb} input`).value = name;
+            existingInputs.push(
+                document.querySelector(`#participant_${nb} input`)
+            );
+        }
+    }
+    input.value = '';
+    refreshParticipantSelects();
 };
 const generateAllocation = () => {
     $('#presents_allocation').style.display = 'none';
@@ -92,9 +123,9 @@ const generateAllocation = () => {
         idToName = {};
         let participantId = 0;
         for (const [key, value] of formData.entries()) {
-            if (key.startsWith('participants_')) {
+            if (key.startsWith('participants_') && value.trim() !== '') {
                 participantsIds.push(participantId);
-                idToName[participantId] = value;
+                idToName[participantId] = value.trim();
                 participantId += 1;
             }
         }
@@ -227,7 +258,7 @@ const validateForm = (formData) => {
     let nbParticipants = 0;
     let nbPresents = parseInt(formData.get('numberOfPresent'));
     for (const [key, value] of formData.entries()) {
-        if (key.startsWith('participants_')) {
+        if (key.startsWith('participants_') && value.trim() !== '') {
             nbParticipants += 1;
         }
     }

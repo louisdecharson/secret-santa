@@ -19,6 +19,7 @@ model Santa {
   numberOfPresent Int @default(1)
   presents Present[]
   budget String?
+  theme String @default("default")
   // owner User @relation(fields: [ownerId], references: [id])
   // ownerId Int
 }
