@@ -61,7 +61,7 @@
     ::backdrop {
         --bg: #0e3b24; /* night pine */
         --panel: #0a2e1c;
-        --ink: #071d10;
+        --ink: #9fd4ae; /* light pine so borders/shadows stay visible */
         --text: #fff8ea;
         --dot: rgba(255, 255, 255, 0.06);
         --red: #e05a47;
@@ -80,6 +80,7 @@
     :root[data-theme='north-pole'] {
         --bg: #0f1e3d; /* arctic night */
         --panel: #0c1830;
+        --ink: #9db8dd;
         --gold: #aee2ff;
         --muted-color: #7d9cc9;
         --red: #5b93e8;
@@ -88,6 +89,7 @@
     :root[data-theme='le-palace'] {
         --bg: #241040; /* deep disco night */
         --panel: #1a0c30;
+        --ink: #b79ae0; /* light purple so borders/shadows stay visible */
         --gold: #ffd23f;
         --muted-color: #a886d1;
         --red: #ff5fae;
@@ -96,6 +98,7 @@
     :root[data-theme='chalet'] {
         --bg: #2e1b0e; /* night cabin */
         --panel: #241407;
+        --ink: #e0b98a; /* warm sand so borders/shadows stay visible */
         --gold: #ffb84f;
         --muted-color: #b08a68;
         --red: #e05a47;
