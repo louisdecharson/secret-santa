@@ -20,6 +20,7 @@ model Santa {
   presents Present[]
   budget String?
   theme String @default("default")
+  eventDate DateTime?
   // owner User @relation(fields: [ownerId], references: [id])
   // ownerId Int
 }

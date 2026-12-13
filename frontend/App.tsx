@@ -133,6 +133,15 @@ export default function App({ id }: AppProps) {
             }
         }
     }, []);
+    const daysLeft = santaInfo && santaInfo.eventDate
+        ? Math.max(
+              0,
+              Math.ceil(
+                  (new Date(santaInfo.eventDate).getTime() - Date.now()) /
+                      86400000
+              )
+          )
+        : null;
     if (loading) {
         return (
             <Page lang={lang}>
@@ -144,6 +153,11 @@ export default function App({ id }: AppProps) {
         <Page lang={lang}>
             {santaId ? (
                 <>
+                    {daysLeft !== null ? (
+                        <div className="countdown">
+                            {t('countdown', { n: daysLeft })}
+                        </div>
+                    ) : null}
                     <SantaName santaName={santaInfo.name}></SantaName>
                     <PickParticipant
                         participants={santaInfo.participants}

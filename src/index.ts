@@ -92,6 +92,10 @@ app.put('/santa/:id', async ({ params: { id }, body }) => {
     if (body && typeof body.budget === 'string') {
         data.budget = body.budget;
     }
+    if (body && 'eventDate' in body) {
+        // empty/invalid clears the date -> back to next Dec 25
+        data.eventDate = parseEventDate(body.eventDate) || nextChristmas(new Date());
+    }
     return db.santa.update({
         where: { id: parseInt(id) },
         data
@@ -170,11 +174,28 @@ console.log(
     `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
 );
 const THEMES = ['default', 'north-pole', 'le-palace', 'chalet'];
+// next Dec 25 strictly after `from` (stored at UTC noon to avoid
+// timezone off-by-one when reading the date back as yyyy-mm-dd)
+const nextChristmas = (from) => {
+    const year = from.getUTCFullYear();
+    let xmas = new Date(Date.UTC(year, 11, 25, 12));
+    if (xmas <= from) {
+        xmas = new Date(Date.UTC(year + 1, 11, 25, 12));
+    }
+    return xmas;
+};
+const parseEventDate = (value) => {
+    if (!value || typeof value !== 'string') return null;
+    const d = new Date(`${value}T12:00:00Z`);
+    return isNaN(d.getTime()) ? null : d;
+};
 const createSanta = async (formData) => {
     const parsedData = {
         name: formData.name || null,
         numberOfPresent: parseInt(formData.numberOfPresent),
         theme: THEMES.includes(formData.theme) ? formData.theme : 'default',
+        // default: next Dec 25 after creation
+        eventDate: parseEventDate(formData.eventDate) || nextChristmas(new Date()),
         participants: {
             create: []
         },

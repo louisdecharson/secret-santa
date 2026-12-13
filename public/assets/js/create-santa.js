@@ -234,6 +234,16 @@ const tryAllocatePresentToParticipants = (
 const createSantaForm = () => {
     // initiate Santa with one participant
     createParticipant();
+    // default the event date picker to the next Dec 25
+    const now = new Date();
+    let year = now.getUTCFullYear();
+    let xmas = new Date(Date.UTC(year, 11, 25));
+    if (xmas <= now) {
+        xmas = new Date(Date.UTC(year + 1, 11, 25));
+    }
+    document.getElementById('eventDate').value = xmas
+        .toISOString()
+        .slice(0, 10);
 };
 
 // Functions

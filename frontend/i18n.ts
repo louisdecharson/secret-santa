@@ -27,7 +27,8 @@ export const translations: Record<Lang, Record<string, string>> = {
         alreadyLocked: '(Gift already locked by another Santa)',
         removedBy:
             '(This present has been removed from the wish list by {name})',
-        wishListOf: "{name}'s wish list:"
+        wishListOf: "{name}'s wish list:",
+        countdown: 'D-{n} 🎉',
     },
     fr: {
         loading: 'Chargement...',
@@ -55,7 +56,8 @@ export const translations: Record<Lang, Record<string, string>> = {
         alreadyLocked: '(Cadeau déjà réservé par un autre Secret Santa)',
         removedBy:
             '(Ce cadeau a été retiré de la liste de souhaits par {name})',
-        wishListOf: 'Liste de souhaits de {name} :'
+        wishListOf: 'Liste de souhaits de {name} :',
+        countdown: 'J-{n} 🎉',
     }
 };
 

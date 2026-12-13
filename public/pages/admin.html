@@ -42,6 +42,7 @@
                     <th data-i18n="thBudget">Budget</th>
                     <th data-i18n="thJoin">Join</th>
                     <th data-i18n="thTheme">Theme</th>
+                    <th data-i18n="thEventDate">Event date 📅</th>
                 </tr>
             </table>
             </div>
@@ -72,6 +73,7 @@
 <td>${santa.budget || (window.t ? window.t('noBudget') : 'No budget')}</td>
 <td><a class="button" href=${baseURL}/join?id=${santa.id}>${window.t ? window.t('join') : 'Join'}</a></td>
 <td><select class="theme-select" data-santa-id="${santa.id}">${themeOptions}</select></td>
+<td><input type="date" class="event-date-input" data-santa-id="${santa.id}" value="${santa.eventDate ? santa.eventDate.slice(0, 10) : ''}" /></td>
 </tr>
                         `;
                     }
@@ -88,6 +90,17 @@
                                 body: JSON.stringify({ theme: sel.value })
                             });
                             document.documentElement.setAttribute('data-theme', sel.value);
+                        });
+                    }
+                    // event date editor: persist on change
+                    for (const input of document.querySelectorAll('.event-date-input')) {
+                        input.addEventListener('change', async () => {
+                            const santaId = input.getAttribute('data-santa-id');
+                            await fetch(`${baseURL}/santa/${santaId}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ eventDate: input.value })
+                            });
                         });
                     }
                 });
