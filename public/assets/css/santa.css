@@ -18,6 +18,7 @@
     --border: var(--ink);
     --field-bg: #fff8ea;
     --field-ink: #2b1d12;
+    --heading-shadow: #14361f;
 }
 /* ---- Themes (light variants; dark mode overrides below) ---- */
 :root[data-theme='north-pole'] {
@@ -76,6 +77,7 @@
         --border: var(--ink);
         --field-bg: #fff8ea;
         --field-ink: #2b1d12;
+        --heading-shadow: rgba(0, 0, 0, 0.65);
     }
     :root[data-theme='north-pole'] {
         --bg: #0f1e3d; /* arctic night */
@@ -142,7 +144,7 @@ h3,
 h4 {
     font-family: 'Bungee', 'Arial Black', sans-serif;
     color: var(--text);
-    text-shadow: 3px 3px 0 var(--ink);
+    text-shadow: 3px 3px 0 var(--heading-shadow);
     line-height: 1.25;
 }
 h1 {
@@ -159,7 +161,7 @@ h4 {
     margin-top: 0.1rem;
     margin-bottom: 0.4rem;
     color: var(--gold);
-    text-shadow: 2px 2px 0 var(--ink);
+    text-shadow: 2px 2px 0 var(--heading-shadow);
 }
 a {
     color: var(--gold);
