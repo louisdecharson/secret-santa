@@ -46,7 +46,7 @@ function Page({ children, lang = 'en' }: PropsWithChildren<{ lang?: Lang }>) {
                             🇫🇷 FR
                         </a>
                     </p>
-                    <h1>
+                    <h1 className="center">
                         <a href="/" className="nodecorate">
                             Secret Santa 🎁
                         </a>
