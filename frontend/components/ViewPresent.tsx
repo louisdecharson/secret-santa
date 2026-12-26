@@ -11,7 +11,7 @@ type ViewPresentProps = {
     t: (key: string, vars?: Record<string, string>) => string;
 };
 
-function WishItem({ id, onChange, onDelete, item, locked, t }) {
+function WishItem({ id, onChange, onDelete, item, t }) {
     const [visible, setVisible] = useState(true);
     const [debouncedText, setDebouncedText] = useState(item);
 
@@ -30,14 +30,13 @@ function WishItem({ id, onChange, onDelete, item, locked, t }) {
                 name={`wish_${id}`}
                 value={debouncedText}
                 onChange={(e) => setDebouncedText(e.target.value)}
-                disabled={locked}
             />
             <button
                 className="delete-button"
                 type="button"
                 onClick={() => onDelete(id)}
             >
-                {locked ? t('remove') : t('delete')}
+                {t('delete')}
             </button>
         </div>
     );
@@ -52,7 +51,6 @@ function WishList({ wishList, onWishChange, onWishDelete, loading = false, t }) 
                     onChange={onWishChange}
                     onDelete={onWishDelete}
                     item={wish.item}
-                    locked={wish.locked}
                     t={t}
                 />
             ))}
